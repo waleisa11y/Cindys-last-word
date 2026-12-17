@@ -1,0 +1,319 @@
+/* Dot Collector styles. Text sizes are at least 16px so iPhone doesn't zoom into fields. */
+:root {
+  --text: #1a1a1a;
+  --bg: #ffffff;
+  --muted: #4a4a4a;
+  --border: #595959;
+  --accent: #0b57d0;
+  --accent-text: #ffffff;
+  --error: #b00020;
+  --focus: #0b57d0;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --text: #f2f2f2;
+    --bg: #121212;
+    --muted: #c8c8c8;
+    --border: #a0a0a0;
+    --accent: #8ab4f8;
+    --accent-text: #121212;
+    --error: #ff8a80;
+    --focus: #8ab4f8;
+  }
+}
+
+body {
+  font-family: -apple-system, system-ui, sans-serif;
+  font-size: 1.25rem;
+  line-height: 1.5;
+  margin: 2rem;
+  color: var(--text);
+  background: var(--bg);
+}
+main { max-width: 32rem; }
+
+[hidden] { display: none !important; }
+
+h2:focus { outline: none; }
+h2:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+#home-intro { margin: 0 0 1.25rem; }
+
+.field { margin-bottom: 1.25rem; }
+label { display: block; font-weight: 600; margin-bottom: 0.25rem; }
+
+input {
+  font: inherit;
+  color: inherit;
+  background: var(--bg);
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.6rem 0.75rem;
+  border: 2px solid var(--border);
+  border-radius: 6px;
+}
+input[aria-invalid="true"] { border-color: var(--error); border-width: 3px; }
+
+button, .button {
+  font: inherit;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  cursor: pointer;
+}
+button.primary, .button.primary {
+  background: var(--accent);
+  color: var(--accent-text);
+  border: 2px solid var(--accent);
+  font-weight: 600;
+}
+button.secondary, .button.secondary, button.toggle {
+  background: transparent;
+  color: var(--text);
+  border: 2px solid var(--border);
+}
+button.toggle { margin-top: 0.5rem; }
+button.toggle[aria-pressed="true"] { border-width: 3px; font-weight: 600; }
+#forgot-button, #back-button { margin-top: 1.5rem; }
+
+.button { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+
+input:focus-visible, button:focus-visible, .button:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.error { color: var(--error); font-weight: 600; margin: 0 0 1rem; }
+/* Empty live regions stay in the page (not display: none) so VoiceOver hears new text. */
+.error:empty, .status:empty { margin: 0; }
+.status { margin: 0 0 1rem; }
+.note { color: var(--muted); margin: 0.25rem 0 0; }
+
+/* ---------- Word entry (CG-07) ---------- */
+
+/* Hidden on screen but read by screen readers. Never display: none, or VoiceOver misses it. */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+h3 { font-size: 1.4rem; margin: 2rem 0 1rem; }
+h4 { font-size: 1.2rem; margin: 1.25rem 0 0.5rem; }
+
+fieldset.choice {
+  border: 2px solid var(--border);
+  border-radius: 6px;
+  margin: 0 0 1.25rem;
+  padding: 0.5rem 1rem 0.75rem;
+}
+fieldset.choice legend { font-weight: 600; padding: 0 0.35rem; }
+fieldset.choice label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 400;
+  min-height: 44px;
+  margin: 0 1.5rem 0 0;
+  cursor: pointer;
+}
+input[type="radio"] {
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: 0;
+  accent-color: var(--accent);
+  padding: 0;
+  flex: none;
+}
+input[type="radio"]:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+fieldset.choice label:has(input:checked) { font-weight: 700; }
+
+#word-form .field { margin-bottom: 0.75rem; }
+#result { margin-top: 1.5rem; }
+.result-text { font-weight: 700; margin: 0 0 0.5rem; }
+#result p { margin: 0 0 0.5rem; }
+#result ol { margin: 0; padding-left: 1.5rem; }
+
+#result-text:focus { outline: none; }
+#home-intro:focus { outline: none; }
+#home-intro:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+#result-text:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+
+/* ---------- Dots collected (CG-08) ---------- */
+
+.check { margin-bottom: 1.25rem; }
+.check label { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; cursor: pointer; }
+input[type="checkbox"] { width: 1.5rem; height: 1.5rem; margin: 0; padding: 0; flex: none; accent-color: var(--accent); }
+input[type="checkbox"]:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+#dots-list h3:focus { outline: none; }
+#dots-list h3:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+select {
+  font: inherit;
+  color: inherit;
+  background: var(--bg);
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  border: 2px solid var(--border);
+  border-radius: 6px;
+}
+select:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.dots-progress { font-weight: 700; margin: 0 0 1rem; }
+.dots-page { margin: 0 0 0.5rem; }
+.dots-page:focus { outline: none; }
+.dots-page:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+/* role="list" is set in the page, because Safari stops announcing lists without bullets. */
+.dots-words { list-style: none; margin: 0; padding: 0; }
+.dots-words > li { margin: 0 0 0.5rem; }
+.dots-word {
+  background: transparent;
+  color: var(--text);
+  border: 2px solid var(--border);
+  width: 100%;
+  text-align: left;
+}
+.dots-word[aria-expanded="true"] { border-width: 3px; font-weight: 600; }
+.dots-details { padding: 0.5rem 0 0.5rem 1rem; }
+.dots-details p { margin: 0 0 0.5rem; }
+.dots-details ol { margin: 0; padding-left: 1.5rem; }
+.dots-pager { display: flex; gap: 1rem; margin-top: 1.5rem; }
+
+/* ---------- Home screen and hint screens (CG-10) ---------- */
+
+.menu { display: flex; flex-direction: column; gap: 0.75rem; margin: 0 0 1.5rem; }
+.menu-button {
+  background: transparent;
+  color: var(--text);
+  border: 2px solid var(--border);
+  width: 100%;
+  text-align: left;
+  font-weight: 600;
+}
+.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+#hint-section ol { margin: 0 0 1.25rem; padding-left: 1.5rem; }
+#hint-section li { margin: 0 0 0.5rem; }
+.after-actions { margin-top: 1.25rem; }
+
+/* ---------- Rules (CG-15) ---------- */
+
+#rules-screen ul { margin: 0 0 1.25rem; padding-left: 1.5rem; }
+#rules-screen li { margin: 0 0 0.5rem; }
+#rules-screen p { margin: 0 0 1.25rem; }
+
+/* ---------- The menu on every signed-in screen (CG-25) ---------- */
+
+/* On a narrow screen the Menu button stays at the top while the page scrolls (CG-21).
+   Nothing else is fixed or sticky. */
+#site-menu { margin: 0 0 1.5rem; }
+.menu-heading { font-size: 1.4rem; margin: 0 0 0.75rem; }
+/* role="list" is set in the page, because Safari stops announcing lists without bullets. */
+.site-menu-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.nav-button {
+  background: transparent;
+  color: var(--text);
+  border: 2px solid var(--border);
+  font-weight: 600;
+}
+/* The current screen's item, and Mute sounds when sounds are off: a thicker border and
+   an underline, never color alone. VoiceOver reads the same from aria-current and aria-pressed. */
+.nav-button[aria-current="page"], .nav-button[aria-pressed="true"] {
+  border-width: 4px;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+#menu-toggle { font-weight: 600; }
+#menu-toggle[aria-expanded="true"] { border-width: 3px; }
+
+/* Narrow screens, such as the iPhone, and a wide screen zoomed to 200 percent. */
+@media (max-width: 767.98px) {
+  /* When focus moves to something, the page leaves the height of the Menu bar free
+     above it, so the bar never covers it. app.js measures the bar into --bar-h. */
+  html { scroll-padding-top: calc(var(--bar-h, 0px) + 8px); }
+  /* The bar runs the full width of the screen; everything else keeps its width. */
+  main { max-width: none; }
+  main > * { max-width: 32rem; }
+  /* Sticky: the bar keeps its own place in the page, so it covers nothing at the top,
+     and stays in view once the page scrolls past it. A solid background and a line. */
+  #menu-bar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    max-width: none;
+    margin: 0 -2rem 1.5rem;
+    padding: 0.5rem 2rem;
+    background: var(--bg);
+    border-bottom: 2px solid var(--border);
+  }
+  #site-menu { margin: 0; }
+  /* Blank space under the play screen, so a short page such as Enter word can still
+     scroll far enough to bring word entry above the iPhone keyboard (CG-26). */
+  #play-screen { padding-bottom: 50vh; }
+  .menu-heading { display: none; }
+  .site-menu-list { flex-direction: column; flex-wrap: nowrap; }
+  .site-menu-list .nav-button { width: 100%; text-align: left; }
+  #site-menu:not(.open) .site-menu-list { display: none; }
+  /* The open list covers the screen below the Menu button until it is closed, and
+     scrolls inside itself when it is taller than the screen (Walei, December 10, 2026).
+     app.js sets --menu-top to the bottom of the bar and makes the page behind inert. */
+  #site-menu.open .site-menu-list {
+    position: fixed;
+    z-index: 9;
+    top: var(--menu-top, 0px);
+    left: 0;
+    right: 0;
+    bottom: 0;
+    max-width: none;
+    box-sizing: border-box;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 1rem 2rem 2rem;
+    background: var(--bg);
+  }
+}
+/* Wide screens: the Menu heading and the whole list, wrapping onto more lines as needed.
+   Nothing stays at the top there. */
+@media (min-width: 768px) {
+  #menu-bar, #menu-close-item { display: none; }
+}
+
+/* The Start a new word? dialog. */
+dialog {
+  color: var(--text);
+  background: var(--bg);
+  border: 2px solid var(--border);
+  border-radius: 6px;
+  padding: 1.5rem;
+  box-sizing: border-box;
+  max-width: min(28rem, calc(100vw - 2rem));
+}
+dialog::backdrop { background: rgba(0, 0, 0, 0.6); }
+dialog h2 { margin-top: 0; }
+
+/* ---------- Home layout (CG-27) ---------- */
+
+/* Smaller gaps on Home only, so Enter word, Random word and Walei's pick are in view
+   when Home opens on Walei's iPhone 14 Pro (Walei, December 11, 2026). */
+#welcome-heading { margin-bottom: 0.5rem; }
+#welcome-screen #home-intro { margin: 0 0 0.75rem; }
+#welcome-screen fieldset.choice { margin-bottom: 0.75rem; }
+
+/* CG-28: Home buttons are div elements with role button; line their text up like real buttons. */
+div.menu-button { display: flex; justify-content: flex-start; cursor: pointer; }
+
+/* CG-17: the new name, Cindy's Last Word, wrapped to two lines at the default heading size on
+   phones and pushed Words on tap and Top shelf words out of view on Home. A smaller level 1
+   heading keeps it on one line on Walei's iPhone 14 Pro (393 CSS pixels wide). */
+@media (max-width: 767.98px) {
+  #page-title { font-size: 2rem; line-height: 1.25; margin: 1rem 0; }
+}
+
+/* CG-17 Word cellar: smaller gaps, Letter and Sort side by side. */
+#dots-heading { margin-bottom: 0.5rem; }
+#dots-screen fieldset.choice { margin-bottom: 0.5rem; }
+#dots-screen .dots-progress { margin: 0 0 0.5rem; }
+#dots-screen .check { margin: 0 0 0.5rem; }
+#dots-screen .field { margin: 0 0 0.5rem; }
+.dots-filters-row { display: flex; gap: 0.75rem; }
+.dots-filters-row .field { flex: 1 1 0; min-width: 0; }
+.dots-filters-row select { width: 100%; }
+#dots-filter-toggle { margin: 0 0 0.5rem; }

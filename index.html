@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<!-- Cindy's Last Word (was Dot Collector). Published with GitHub Pages at cindyslastword.com. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cindy's Last Word</title>
+  <link rel="stylesheet" href="styles.css?v=2026-12-17e">
+  <script src="vendor/supabase-js-2.120.0.js" defer></script>
+  <script src="app.js?v=2026-12-17e" defer></script>
+</head>
+<body>
+  <!-- Word results are read from here, as in Word Thread: assertive, read as a whole. -->
+  <div id="announcer" class="sr-only" aria-live="assertive" aria-atomic="true"></div>
+
+  <main>
+    <h1 id="page-title">Cindy's Last Word</h1>
+
+    <p id="loading">Loading…</p>
+
+    <!-- The menu (CG-25), on every signed-in screen, in the same order. It is a plain
+         list of buttons, never a nav element: no region landmarks in this game.
+         On a narrow screen the Menu button shows and hides the list. On a wide screen
+         the Menu heading and the whole list show, and the Menu button is not there. -->
+    <!-- The Menu button (CG-21) sits in its own plain div, so on a narrow screen it can
+         stay at the top while the page scrolls. It is still right before the list in
+         the code, so the reading order is the same as before. -->
+    <div id="menu-bar" hidden>
+      <button type="button" id="menu-toggle" class="secondary" aria-expanded="false" aria-controls="menu-list">Menu</button>
+    </div>
+    <div id="site-menu" hidden>
+      <h2 id="menu-heading" class="menu-heading">Menu</h2>
+      <ul id="menu-list" class="site-menu-list" role="list">
+        <li><button type="button" id="nav-home" class="nav-button" data-nav="home">Home</button></li>
+        <li><button type="button" id="nav-rules" class="nav-button" data-nav="rules">House rules</button></li>
+        <li><button type="button" id="nav-dots" class="nav-button" data-nav="dots">Word cellar</button></li>
+        <li><button type="button" id="nav-stats" class="nav-button" data-nav="stats">Drinking stats</button></li>
+        <li><button type="button" id="nav-entry" class="nav-button" data-nav="entry">Mix your own</button></li>
+        <li><button type="button" id="nav-random" class="nav-button" data-nav="random">Words on tap</button></li>
+        <li><button type="button" id="nav-pick" class="nav-button" data-nav="pick">Top shelf words</button></li>
+        <li><button type="button" id="nav-unfinished" class="nav-button" data-nav="unfinished">Open tab</button></li>
+        <!-- Sounds (CG-12; it was Mute sounds until CG-17): pressed means sounds are on. One button, here only. -->
+        <li><button type="button" id="nav-mute" class="nav-button mute-button" aria-pressed="true">Sounds</button></li>
+        <li><button type="button" id="signout-button" class="nav-button">Sign out</button></li>
+        <!-- Narrow screens only: closes the list, the same as pressing Menu again. -->
+        <li id="menu-close-item"><button type="button" id="menu-close" class="nav-button">Close menu</button></li>
+      </ul>
+    </div>
+
+    <!-- Screen 1: sign in -->
+    <div id="signin-screen" hidden>
+      <h2 id="signin-heading" tabindex="-1">Sign in</h2>
+      <p id="signin-note" class="note" hidden></p>
+      <form id="signin-form" novalidate>
+        <div class="field">
+          <label for="signin-email">Email</label>
+          <input id="signin-email" name="email" type="email" autocomplete="username"
+                 autocapitalize="none" autocorrect="off" spellcheck="false"
+                 aria-describedby="signin-error">
+        </div>
+        <div class="field">
+          <label for="signin-password">Password</label>
+          <input id="signin-password" name="password" type="password" autocomplete="current-password"
+                 autocapitalize="none" autocorrect="off" spellcheck="false"
+                 aria-describedby="signin-error">
+          <button type="button" class="toggle" data-toggles="signin-password" aria-pressed="false">Show password</button>
+        </div>
+        <p id="signin-error" class="error" role="alert"></p>
+        <button type="submit" class="primary">Sign in</button>
+      </form>
+      <button type="button" id="forgot-button" class="secondary">Forgot password?</button>
+    </div>
+
+    <!-- Screen 2: ask for a reset link -->
+    <div id="reset-screen" hidden>
+      <h2 id="reset-heading" tabindex="-1">Reset your password</h2>
+      <p>Enter your email address and we'll send you a link to choose a new password.</p>
+      <form id="reset-form" novalidate>
+        <div class="field">
+          <label for="reset-email">Email</label>
+          <input id="reset-email" name="email" type="email" autocomplete="username"
+                 autocapitalize="none" autocorrect="off" spellcheck="false"
+                 aria-describedby="reset-error">
+        </div>
+        <p id="reset-error" class="error" role="alert"></p>
+        <p id="reset-status" class="status" role="status"></p>
+        <button type="submit" class="primary">Send reset link</button>
+      </form>
+      <button type="button" id="back-button" class="secondary">Back to sign in</button>
+    </div>
+
+    <!-- Screen 3: choose a new password, reached from the reset email -->
+    <div id="newpass-screen" hidden>
+      <h2 id="newpass-heading" tabindex="-1">Choose a new password</h2>
+      <form id="newpass-form" novalidate>
+        <div class="field">
+          <label for="newpass-password">New password</label>
+          <input id="newpass-password" name="password" type="password" autocomplete="new-password"
+                 autocapitalize="none" autocorrect="off" spellcheck="false"
+                 aria-describedby="newpass-hint newpass-error">
+          <p id="newpass-hint" class="note">At least 8 characters.</p>
+          <button type="button" class="toggle" data-toggles="newpass-password" aria-pressed="false">Show password</button>
+        </div>
+        <p id="newpass-error" class="error" role="alert"></p>
+        <button type="submit" class="primary">Save new password</button>
+      </form>
+    </div>
+
+    <!-- Screen 4: signed in, the home screen (CG-25; it was the main menu, CG-10) -->
+    <div id="welcome-screen" hidden>
+      <h2 id="welcome-heading" tabindex="-1">Home</h2>
+      <p id="welcome-note" class="note" hidden></p>
+      <!-- The greeting, such as "Welcome, Cindy.", is filled in from the account's first name.
+           The longer welcome text was removed in CG-27; it comes back as a welcome dialog in CG-29. -->
+      <p id="home-intro" tabindex="-1"><span id="home-greeting"></span></p>
+
+      <!-- The Puzzle choice was removed in CG-34 (December 16, 2026): the game plays the
+           sliding puzzle and the top shelf words only. -->
+
+      <!-- The three ways to play (CG-27): in view without scrolling when Home opens on iPhone. -->
+      <div class="menu">
+        <div role="button" id="menu-entry" class="button menu-button" data-nav="entry">Mix your own</div>
+        <div role="button" id="menu-random" class="button menu-button" data-nav="random">Words on tap</div>
+        <div role="button" id="menu-pick" class="button menu-button" data-nav="pick">Top shelf words</div>
+      </div>
+
+      <!-- The hint rating line that was here moved to Drinking stats in CG-32 (Walei,
+           December 15, 2026). -->
+      <div class="menu">
+        <div role="button" id="menu-unfinished" class="button menu-button" data-nav="unfinished">Open tab</div>
+        <div role="button" id="dots-button" class="button menu-button" data-nav="dots">Word cellar</div>
+        <div role="button" id="menu-stats" class="button menu-button" data-nav="stats">Drinking stats</div>
+        <div role="button" id="menu-rules" class="button menu-button" data-nav="rules">House rules</div>
+      </div>
+    </div>
+
+    <!-- Screen 5: play. Enter word, Random word and Walei's pick share this screen.
+         The hints part shows only for Random word and Walei's pick. -->
+    <div id="play-screen" hidden>
+      <h2 id="play-heading" tabindex="-1">Mix your own</h2>
+
+      <div id="hint-section" hidden>
+        <h3 id="hint-heading">Hints</h3>
+        <ol id="hint-list"></ol>
+      </div>
+
+      <form id="word-form" novalidate>
+        <div class="field">
+          <label for="word-input">Enter word</label>
+          <input id="word-input" name="word" type="text" autocomplete="off"
+                 autocapitalize="none" autocorrect="off" spellcheck="false"
+                 enterkeyhint="done" maxlength="40">
+        </div>
+        <div class="actions">
+          <!-- These two are not button elements (CG-26), so that VoiceOver landing on them
+               does not take focus out of the field and close the iPhone keyboard. app.js
+               gives them the keys and the pressing a button has. -->
+          <div role="button" id="word-submit" class="button primary" tabindex="0">Submit</div>
+          <div role="button" id="get-hint" class="button secondary" tabindex="0" hidden>Get hint</div>
+        </div>
+      </form>
+
+      <!-- Every result is read from the announcer at the top of the page, and focus
+           stays where it was. The same result stays here to swipe to for the details. -->
+      <div id="result" hidden>
+        <p id="result-text" class="result-text" tabindex="-1"></p>
+        <p id="result-banks" hidden></p>
+        <p id="result-counts" hidden></p>
+        <div id="result-hints" hidden>
+          <h3 id="result-hints-heading">Hints</h3>
+          <ol id="result-hints-list"></ol>
+          <p id="result-hints-none" hidden>Hints for this word are still brewing.</p>
+        </div>
+      </div>
+
+      <!-- After she finds the hint word, the field is hidden and these follow the result. -->
+      <div id="after-actions" class="actions after-actions" hidden>
+        <button type="button" id="next-word" class="primary" hidden>Next word</button>
+        <button type="button" id="next-unfinished" class="secondary" hidden>Next unfinished word</button>
+        <button type="button" id="play-random" class="secondary" hidden>Words on tap</button>
+        <button type="button" id="play-close" class="secondary" hidden>Close</button>
+      </div>
+    </div>
+
+    <!-- Screen 6: Unfinished words, the hint sessions she hasn't finished (CG-10) -->
+    <div id="unfinished-screen" hidden>
+      <h2 id="unfinished-heading" tabindex="-1">Open tab</h2>
+
+      <fieldset class="choice" id="unf-show-group">
+        <legend>Show</legend>
+        <label><input type="radio" name="unf-show" value="all" checked> <span id="unf-show-all">All</span></label>
+        <label><input type="radio" name="unf-show" value="random"> <span id="unf-show-random">On tap</span></label>
+        <label><input type="radio" name="unf-show" value="pick"> <span id="unf-show-pick">Top shelf</span></label>
+      </fieldset>
+
+      <p id="unfinished-count" class="dots-progress"></p>
+      <p id="unfinished-error" class="error" role="alert"></p>
+      <ul id="unfinished-list" class="dots-words" role="list"></ul>
+      <p id="unfinished-empty" hidden></p>
+    </div>
+
+    <!-- Screen 7: Dots collected (CG-08), the words she has found in one puzzle -->
+    <div id="dots-screen" hidden>
+      <h2 id="dots-heading" tabindex="-1">Word cellar</h2>
+
+      <!-- Show (CG-34) switches between the two lists; it was the Puzzle choice. -->
+      <fieldset class="choice" id="dots-show-group">
+        <legend>Show</legend>
+        <label><input type="radio" name="dots-show" value="sliding" checked> Sliding puzzle</label>
+        <label><input type="radio" name="dots-show" value="top-shelf"> Top shelf words</label>
+      </fieldset>
+
+      <p id="dots-progress" class="dots-progress"></p>
+      <p id="dots-error" class="error" role="alert"></p>
+
+      <button type="button" id="dots-filter-toggle" class="secondary" aria-expanded="false" aria-controls="dots-filters">Filter and sort</button>
+      <div id="dots-filters" hidden>
+      <div class="dots-filters-row">
+        <div class="field" id="dots-letter-field" hidden>
+          <label for="dots-letter">Letter</label>
+          <select id="dots-letter"></select>
+        </div>
+
+        <div class="field" id="dots-sort-field" hidden>
+          <label for="dots-sort">Sort</label>
+          <select id="dots-sort">
+            <option value="az">A to Z</option>
+            <option value="fewest">Fewest hints first</option>
+            <option value="most">Most hints first</option>
+          </select>
+        </div>
+      </div>
+      </div>
+
+      <p id="dots-page" class="dots-page" tabindex="-1" hidden></p>
+      <!-- A heading and a list for each letter on this page. -->
+      <div id="dots-list"></div>
+      <p id="dots-empty" hidden></p>
+
+      <div id="dots-pager" class="dots-pager" hidden>
+        <button type="button" id="dots-prev" class="secondary">Previous page</button>
+        <button type="button" id="dots-next" class="secondary">Next page</button>
+      </div>
+    </div>
+
+    <!-- Drinking stats (CG-33): the sliding puzzle and the top shelf words (CG-34), each under its own level 3 heading with a
+         list: words found, milestones, words found with and without hints, and the hint
+         rating. The hint rating and milestones lines moved here from Home and Word cellar
+         in CG-32. Filled in by loadStats in app.js. -->
+    <div id="stats-screen" hidden>
+      <h2 id="stats-heading" tabindex="-1">Drinking stats</h2>
+      <p id="stats-error" class="error" role="alert"></p>
+      <div id="stats-list"></div>
+    </div>
+    <!-- Screen 8: House rules (CG-15). -->
+    <div id="rules-screen" hidden>
+      <h2 id="rules-heading" tabindex="-1">House rules</h2>
+      <!-- House rules (CG-15, CG-34) live in Supabase since CG-37 (Walei, December 17, 2026),
+           in game.content, so they show only after sign-in. app.js fills this in. -->
+      <div id="rules-body"><p>Loading…</p></div>
+      <p id="rules-error" class="error" role="alert"></p>
+    </div>
+
+    <!-- Asked when she presses Random word in the menu while a hint word she hasn't
+         found is on screen (CG-25, Walei, December 10, 2026). -->
+    <dialog id="newword-dialog" aria-labelledby="newword-heading">
+      <h2 id="newword-heading" tabindex="-1" autofocus>Start a new word?</h2>
+      <p id="newword-text">The word you're on stays on your Open tab, ready for another round.</p>
+      <div class="actions">
+        <button type="button" id="newword-start" class="primary">Start new word</button>
+        <button type="button" id="newword-keep" class="secondary">Keep this word</button>
+      </div>
+    </dialog>
+  </main>
+
+</body>
+</html>
