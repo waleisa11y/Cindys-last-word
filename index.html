@@ -5,9 +5,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Cindy's Last Word</title>
-  <link rel="stylesheet" href="styles.css?v=2026-12-17e">
+  <link rel="stylesheet" href="styles.css?v=2026-12-17f">
   <script src="vendor/supabase-js-2.120.0.js" defer></script>
-  <script src="app.js?v=2026-12-17e" defer></script>
+  <script src="app.js?v=2026-12-17f" defer></script>
 </head>
 <body>
   <!-- Word results are read from here, as in Word Thread: assertive, read as a whole. -->
@@ -32,13 +32,15 @@
       <h2 id="menu-heading" class="menu-heading">Menu</h2>
       <ul id="menu-list" class="site-menu-list" role="list">
         <li><button type="button" id="nav-home" class="nav-button" data-nav="home">Home</button></li>
-        <li><button type="button" id="nav-rules" class="nav-button" data-nav="rules">House rules</button></li>
-        <li><button type="button" id="nav-dots" class="nav-button" data-nav="dots">Word cellar</button></li>
-        <li><button type="button" id="nav-stats" class="nav-button" data-nav="stats">Drinking stats</button></li>
+        <!-- CG-36: the same order as Home, Play then Bar records, with no headings in the
+             menu (Walei, December 17, 2026). -->
         <li><button type="button" id="nav-entry" class="nav-button" data-nav="entry">Mix your own</button></li>
         <li><button type="button" id="nav-random" class="nav-button" data-nav="random">Words on tap</button></li>
         <li><button type="button" id="nav-pick" class="nav-button" data-nav="pick">Top shelf words</button></li>
         <li><button type="button" id="nav-unfinished" class="nav-button" data-nav="unfinished">Open tab</button></li>
+        <li><button type="button" id="nav-dots" class="nav-button" data-nav="dots">Word cellar</button></li>
+        <li><button type="button" id="nav-stats" class="nav-button" data-nav="stats">Drinking stats</button></li>
+        <li><button type="button" id="nav-rules" class="nav-button" data-nav="rules">House rules</button></li>
         <!-- Sounds (CG-12; it was Mute sounds until CG-17): pressed means sounds are on. One button, here only. -->
         <li><button type="button" id="nav-mute" class="nav-button mute-button" aria-pressed="true">Sounds</button></li>
         <li><button type="button" id="signout-button" class="nav-button">Sign out</button></li>
@@ -117,17 +119,21 @@
       <!-- The Puzzle choice was removed in CG-34 (December 16, 2026): the game plays the
            sliding puzzle and the top shelf words only. -->
 
-      <!-- The three ways to play (CG-27): in view without scrolling when Home opens on iPhone. -->
+      <!-- CG-36 (Walei, December 17, 2026): two sections. Play holds every way to play, and
+           Bar records holds the information screens. All four Play buttons are in view
+           without scrolling when Home opens on Walei's iPhone 14 Pro (CG-27). -->
+      <h3 id="home-play-heading" class="home-section-heading">Play</h3>
       <div class="menu">
         <div role="button" id="menu-entry" class="button menu-button" data-nav="entry">Mix your own</div>
         <div role="button" id="menu-random" class="button menu-button" data-nav="random">Words on tap</div>
         <div role="button" id="menu-pick" class="button menu-button" data-nav="pick">Top shelf words</div>
+        <div role="button" id="menu-unfinished" class="button menu-button" data-nav="unfinished">Open tab</div>
       </div>
 
       <!-- The hint rating line that was here moved to Drinking stats in CG-32 (Walei,
            December 15, 2026). -->
+      <h3 id="home-records-heading" class="home-section-heading">Bar records</h3>
       <div class="menu">
-        <div role="button" id="menu-unfinished" class="button menu-button" data-nav="unfinished">Open tab</div>
         <div role="button" id="dots-button" class="button menu-button" data-nav="dots">Word cellar</div>
         <div role="button" id="menu-stats" class="button menu-button" data-nav="stats">Drinking stats</div>
         <div role="button" id="menu-rules" class="button menu-button" data-nav="rules">House rules</div>
@@ -271,6 +277,16 @@
         <button type="button" id="newword-keep" class="secondary">Keep this word</button>
       </div>
     </dialog>
+
+    <!-- CG-35 (Walei, December 17, 2026): the footer, on every screen. A plain div, not a
+         footer element, so it adds no landmark. It is inside main, so it is hidden from
+         VoiceOver with the rest of the page while the narrow-screen menu is open.
+         The first line, from footer_line in game.content, shows only after sign-in;
+         app.js fills it in. The copyright line is always here. -->
+    <div id="site-footer" class="site-footer">
+      <p id="footer-line" hidden></p>
+      <p>Copyright September 4, 2020, Smoldering Dragon Productions.</p>
+    </div>
   </main>
 
 </body>

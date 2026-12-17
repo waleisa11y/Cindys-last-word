@@ -50,6 +50,7 @@ function showScreen(id, { focusHeading = true, focusTarget = null } = {}) {
   setMenuOpen(false);
   closeNewWordDialog();
   updateMenuCurrent();
+  showFooterLine(); // CG-35: the footer's first line follows the screen showing
   if (focusHeading || focusTarget) {
     // A short wait lets VoiceOver on iPhone catch up with the new screen before
     // focus moves, so it doesn't read a field from the screen that just closed.
@@ -588,6 +589,7 @@ function loadContent() {
       contentRequest = null;
       if (error) throw error;
       content = data || {};
+      showFooterLine();
       return content;
     });
   }
@@ -599,6 +601,15 @@ function resetContent() {
   contentRequest = null;
   $('rules-body').replaceChildren();
   $('rules-error').textContent = '';
+  showFooterLine();
+}
+
+// CG-35: the footer's first line, from footer_line in game.content, shows only while signed in.
+// The copyright line under it is in index.html and always shows.
+function showFooterLine() {
+  const line = (content && GAME_SCREENS.includes(currentScreen) && content.footer_line) || '';
+  $('footer-line').textContent = line;
+  $('footer-line').hidden = !line;
 }
 
 // The line shown with a found top shelf word. Empty until the text has loaded.

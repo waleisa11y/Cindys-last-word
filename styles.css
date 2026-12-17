@@ -296,6 +296,13 @@ dialog h2 { margin-top: 0; }
 #welcome-heading { margin-bottom: 0.5rem; }
 #welcome-screen #home-intro { margin: 0 0 0.75rem; }
 #welcome-screen fieldset.choice { margin-bottom: 0.75rem; }
+/* CG-36: the Play and Bar records headings, with small gaps so all four Play buttons
+   stay in view on Walei's iPhone (measured at 393 by 614, December 17, 2026). */
+#welcome-screen .home-section-heading { margin: 0.75rem 0 0.5rem; }
+
+/* CG-35: the footer at the end of every screen, set off by a line above it. */
+.site-footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 2px solid var(--border); }
+.site-footer p { margin: 0 0 0.5rem; }
 
 /* CG-28: Home buttons are div elements with role button; line their text up like real buttons. */
 div.menu-button { display: flex; justify-content: flex-start; cursor: pointer; }
