@@ -1,24 +1,38 @@
-/* Dot Collector styles. Text sizes are at least 16px so iPhone doesn't zoom into fields. */
+/* Cindy's Last Word styles. Text sizes are at least 16px so iPhone doesn't zoom into fields.
+   Colors (CG-22, option H, Last Word Bubble): chartreuse with plum. Ratios are WCAG 2.2,
+   measured December 17, 2026, against the page unless noted. */
 :root {
-  --text: #1a1a1a;
-  --bg: #ffffff;
-  --muted: #4a4a4a;
-  --border: #595959;
-  --accent: #0b57d0;
-  --accent-text: #ffffff;
-  --error: #b00020;
-  --focus: #0b57d0;
+  --bg: #faf8f4;           /* Warm Parchment */
+  --text: #1e1729;         /* Velvet Plum Ink, 16.4 to 1 */
+  --muted: #544b61;        /* Smoky Fig, 7.8 to 1 */
+  --heading: #394d00;      /* Deep Olive Chartreuse, 8.9 to 1 */
+  --link: #455e00;         /* Vintage Chartreuse, 6.9 to 1 */
+  --border: #5b526b;       /* Plum Pewter, 6.9 to 1 */
+  --accent: #ccf500;       /* Luminous Chartreuse button fill, 1.2 to 1, so it always has a border */
+  --accent-text: #1e1729;  /* 13.7 to 1 on the button */
+  --accent-border: #5b526b;/* Plum Pewter edge around chartreuse buttons, 6.9 to 1 */
+  --check: #394d00;        /* Checked radio and checkbox fill, 8.9 to 1 */
+  --error: #ad1a3f;        /* Crimson Bitters, 6.6 to 1 */
+  --success: #23612e;      /* Garden Sage, 7.0 to 1 */
+  --focus: #6e1f8a;        /* Royal Plum Focus, 8.9 to 1; 7.5 to 1 against a button */
+  color-scheme: light dark;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --text: #f2f2f2;
-    --bg: #121212;
-    --muted: #c8c8c8;
-    --border: #a0a0a0;
-    --accent: #8ab4f8;
-    --accent-text: #121212;
-    --error: #ff8a80;
-    --focus: #8ab4f8;
+    --bg: #15121d;           /* Midnight Aubergine */
+    --text: #f5f2fa;         /* Moonlit Cream, 16.7 to 1 */
+    --muted: #bfb5cf;        /* Lavender Mist, 9.4 to 1 */
+    --heading: #dcff42;      /* Sunlit Chartreuse, 16.2 to 1 */
+    --link: #c7f51d;         /* Lime Chartreuse, 14.5 to 1 */
+    --border: #8b7ea3;       /* Dusk Plum, 4.9 to 1 */
+    --accent: #cefa14;       /* Electric Chartreuse button fill, 15.2 to 1 */
+    --accent-text: #15121d;  /* 15.2 to 1 on the button */
+    --accent-border: #cefa14;
+    --check: #cefa14;
+    --error: #ff88a4;        /* Rose Bitters, 8.2 to 1 */
+    --success: #7eeb97;      /* Fresh Herb, 12.5 to 1 */
+    --focus: #f2a6ff;        /* Orchid Glow, 10.3 to 1; only 1.5 to 1 against a button,
+                                so every focus outline keeps a gap of page color (outline-offset) */
   }
 }
 
@@ -31,6 +45,15 @@ body {
   background: var(--bg);
 }
 main { max-width: 32rem; }
+h1, h2, h3, h4 { color: var(--heading); }
+a { color: var(--link); }
+.success { color: var(--success); }
+
+/* CG-22: the logo sits before the name in the level 1 heading, with short alt text that
+   VoiceOver reads (Walei, December 18, 2026). */
+#page-title { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; }
+#page-title picture { flex: none; display: flex; }
+#page-title img { width: 1.25em; height: 1.25em; }
 
 [hidden] { display: none !important; }
 
@@ -64,7 +87,7 @@ button, .button {
 button.primary, .button.primary {
   background: var(--accent);
   color: var(--accent-text);
-  border: 2px solid var(--accent);
+  border: 2px solid var(--accent-border);
   font-weight: 600;
 }
 button.secondary, .button.secondary, button.toggle {
@@ -72,7 +95,7 @@ button.secondary, .button.secondary, button.toggle {
   color: var(--text);
   border: 2px solid var(--border);
 }
-button.toggle { margin-top: 0.5rem; }
+button.toggle { margin-top: 1rem; }
 button.toggle[aria-pressed="true"] { border-width: 3px; font-weight: 600; }
 #forgot-button, #back-button { margin-top: 1.5rem; }
 
@@ -116,13 +139,35 @@ fieldset.choice label {
   margin: 0 1.5rem 0 0;
   cursor: pointer;
 }
+/* CG-22 review: drawn radio buttons, so an unselected one has the same clear border as
+   fields and buttons (6.9 to 1 light, 4.9 to 1 dark) instead of the browser's faint grey. */
 input[type="radio"] {
+  -webkit-appearance: none;
+  appearance: none;
   width: 1.5rem;
   height: 1.5rem;
   margin: 0;
-  accent-color: var(--accent);
   padding: 0;
   flex: none;
+  box-sizing: border-box;
+  border: 2px solid var(--border);
+  border-radius: 50%;
+  background: var(--bg);
+  display: inline-grid;
+  place-content: center;
+}
+input[type="radio"]::before {
+  content: "";
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  background: var(--check);
+  transform: scale(0);
+}
+input[type="radio"]:checked { border-color: var(--check); }
+input[type="radio"]:checked::before { transform: scale(1); }
+@media (forced-colors: active) {
+  input[type="radio"]:checked::before { background: CanvasText; }
 }
 input[type="radio"]:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 fieldset.choice label:has(input:checked) { font-weight: 700; }
@@ -132,6 +177,7 @@ fieldset.choice label:has(input:checked) { font-weight: 700; }
 .result-text { font-weight: 700; margin: 0 0 0.5rem; }
 #result p { margin: 0 0 0.5rem; }
 #result ol { margin: 0; padding-left: 1.5rem; }
+#result li { margin: 0 0 0.5rem; }
 
 #result-text:focus { outline: none; }
 #home-intro:focus { outline: none; }
@@ -142,7 +188,7 @@ fieldset.choice label:has(input:checked) { font-weight: 700; }
 
 .check { margin-bottom: 1.25rem; }
 .check label { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; cursor: pointer; }
-input[type="checkbox"] { width: 1.5rem; height: 1.5rem; margin: 0; padding: 0; flex: none; accent-color: var(--accent); }
+input[type="checkbox"] { width: 1.5rem; height: 1.5rem; margin: 0; padding: 0; flex: none; accent-color: var(--check); }
 input[type="checkbox"]:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 #dots-list h3:focus { outline: none; }
 #dots-list h3:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
@@ -173,9 +219,11 @@ select:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
   text-align: left;
 }
 .dots-word[aria-expanded="true"] { border-width: 3px; font-weight: 600; }
-.dots-details { padding: 0.5rem 0 0.5rem 1rem; }
+/* CG-22 review: a bar in the heading color ties the details to their word, with a gap after. */
+.dots-details { margin: 0.5rem 0 1rem; padding: 0.25rem 0 0.25rem 1rem; border-left: 4px solid var(--heading); }
 .dots-details p { margin: 0 0 0.5rem; }
 .dots-details ol { margin: 0; padding-left: 1.5rem; }
+.dots-details li { margin: 0 0 0.5rem; }
 .dots-pager { display: flex; gap: 1rem; margin-top: 1.5rem; }
 
 /* ---------- Home screen and hint screens (CG-10) ---------- */
@@ -200,6 +248,10 @@ select:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 #rules-screen li { margin: 0 0 0.5rem; }
 #rules-screen p { margin: 0 0 1.25rem; }
 
+/* Drinking stats: the same list spacing as House rules (CG-22 review). */
+.stats-list { margin: 0 0 1.25rem; padding-left: 1.5rem; }
+.stats-list li { margin: 0 0 0.5rem; }
+
 /* ---------- The menu on every signed-in screen (CG-25) ---------- */
 
 /* On a narrow screen the Menu button stays at the top while the page scrolls (CG-21).
@@ -221,6 +273,10 @@ select:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
+/* CG-22 review: the current screen's item also gets a wide bar in the heading color on its left,
+   drawn inside the border so the corners stay round, and 2px less padding so its label lines
+   up with the others despite the thicker border. */
+.nav-button[aria-current="page"] { box-shadow: inset 10px 0 0 var(--heading); padding-left: calc(1rem - 2px); }
 #menu-toggle { font-weight: 600; }
 #menu-toggle[aria-expanded="true"] { border-width: 3px; }
 
@@ -286,7 +342,17 @@ dialog {
   box-sizing: border-box;
   max-width: min(28rem, calc(100vw - 2rem));
 }
-dialog::backdrop { background: rgba(0, 0, 0, 0.6); }
+/* CG-22 review: a plum-tinted shade behind the dialog, and in dark mode a slightly lighter
+   dialog with a shadow, so it stands apart from the page. */
+dialog::backdrop { background: rgba(30, 23, 41, 0.6); }
+@media (prefers-color-scheme: dark) {
+  dialog { background: #231e30; box-shadow: 0 0.5rem 2rem rgba(0, 0, 0, 0.6); }
+  dialog::backdrop { background: rgba(8, 6, 12, 0.7); }
+}
+/* On a phone the dialog opens below the Menu bar instead of across its line. */
+@media (max-width: 767.98px) {
+  dialog { margin-top: 10.5rem; max-height: calc(100dvh - 11.5rem); overflow-y: auto; }
+}
 dialog h2 { margin-top: 0; }
 
 /* ---------- Home layout (CG-27) ---------- */
@@ -315,8 +381,8 @@ div.menu-button { display: flex; justify-content: flex-start; cursor: pointer; }
 }
 
 /* CG-17 Word cellar: smaller gaps, Letter and Sort side by side. */
-#dots-heading { margin-bottom: 0.5rem; }
-#dots-screen fieldset.choice { margin-bottom: 0.5rem; }
+#dots-heading { margin-bottom: 0.5rem; text-wrap: balance; } /* keeps Sliding puzzle together (CG-22 review) */
+#dots-screen fieldset.choice { margin-bottom: 1rem; }
 #dots-screen .dots-progress { margin: 0 0 0.5rem; }
 #dots-screen .check { margin: 0 0 0.5rem; }
 #dots-screen .field { margin: 0 0 0.5rem; }

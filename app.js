@@ -537,7 +537,7 @@ function ratingText(rating, bank) {
   return `Hint rating, ${ratingShort(rating)}. ${RATING_MEANING} Based on ${plural(rating.hint_words, 'word', 'words')} found with hints.`;
 }
 // Next to each word in the Dots collected list, such as "farm, 2 hints".
-const hintCountText = (n) => (n > 0 ? plural(n, 'hint', 'hints') : 'no hints');
+const hintCountText = (n) => (n > 0 ? `used ${plural(n, 'hint', 'hints')}` : 'no hints used');
 
 // The count and percentage after a word (CG-34). A word in one list gets that list's, such
 // as "62 of 441, 14.1 percent." A word in both, such as dank, names each list.
@@ -1577,7 +1577,7 @@ function wordItem(item, index) {
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.className = 'dots-word';
-  // The word and its hint count are read in one swipe, such as "farm, 2 hints" (CG-11).
+  // The word and its hint count are read in one swipe, such as "farm, used 2 hints" (CG-11; "used" added December 19, 2026).
   btn.textContent = `${item.word}, ${hintCountText(item.hints_used || 0)}`;
   btn.setAttribute('aria-expanded', 'false');
   const panel = document.createElement('div');

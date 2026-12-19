@@ -5,16 +5,23 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Cindy's Last Word</title>
-  <link rel="stylesheet" href="styles.css?v=2026-12-17f">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#faf8f4" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#15121d" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-title" content="Cindy's Last Word">
+  <link rel="icon" href="favicon.svg?v=2026-12-19a" type="image/svg+xml">
+  <link rel="icon" href="images/favicon-32.png?v=2026-12-19a" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2026-12-19a">
+  <link rel="stylesheet" href="styles.css?v=2026-12-19a">
   <script src="vendor/supabase-js-2.120.0.js" defer></script>
-  <script src="app.js?v=2026-12-17f" defer></script>
+  <script src="app.js?v=2026-12-19a" defer></script>
 </head>
 <body>
   <!-- Word results are read from here, as in Word Thread: assertive, read as a whole. -->
   <div id="announcer" class="sr-only" aria-live="assertive" aria-atomic="true"></div>
 
   <main>
-    <h1 id="page-title">Cindy's Last Word</h1>
+    <h1 id="page-title"><picture><source srcset="images/logo-dark.svg?v=2026-12-19a" media="(prefers-color-scheme: dark)"><img src="images/logo-light.svg?v=2026-12-19a" alt="Chartreuse speech-bubble coupe glass with a C." width="48" height="48"></picture>Cindy's Last Word</h1>
 
     <p id="loading">Loading…</p>
 
