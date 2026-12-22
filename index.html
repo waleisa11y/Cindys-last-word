@@ -16,9 +16,9 @@
   <link rel="icon" href="favicon.svg?v=2026-12-19a" type="image/svg+xml">
   <link rel="icon" href="images/favicon-32.png?v=2026-12-19a" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2026-12-19a">
-  <link rel="stylesheet" href="styles.css?v=2026-12-21c">
+  <link rel="stylesheet" href="styles.css?v=2026-12-22a">
   <script src="vendor/supabase-js-2.120.0.js" defer></script>
-  <script src="app.js?v=2026-12-21c" defer></script>
+  <script src="app.js?v=2026-12-22b" defer></script>
 </head>
 <body>
   <!-- Word results are read from here, as in Word Thread: assertive, read as a whole. -->
@@ -127,7 +127,7 @@
       <h2 id="welcome-heading" tabindex="-1">Home</h2>
       <p id="welcome-note" class="note" hidden></p>
       <!-- The greeting, such as "Welcome, Cindy.", is filled in from the account's first name.
-           The longer welcome text was removed in CG-27; it comes back as a welcome dialog in CG-29. -->
+           The longer welcome text is in the welcome dialog (CG-29), near the end of this page. -->
       <p id="home-intro" tabindex="-1"><span id="home-greeting"></span></p>
 
       <!-- The Puzzle choice was removed in CG-34 (December 16, 2026): the game plays the
@@ -289,6 +289,18 @@
       <div class="actions">
         <button type="button" id="newword-start" class="primary">Start new word</button>
         <button type="button" id="newword-keep" class="secondary">Keep this word</button>
+      </div>
+    </dialog>
+
+    <!-- The welcome (CG-29, Walei, December 22, 2026), opened on top of Home the first time a
+         player signs in. app.js fills in the heading and the text after sign-in. No
+         aria-describedby: VoiceOver on iPhone read it on the heading and every button. -->
+    <dialog id="welcome-dialog" aria-labelledby="welcome-dialog-heading">
+      <h2 id="welcome-dialog-heading" tabindex="-1" autofocus>Welcome to the bar!</h2>
+      <p id="welcome-dialog-text"></p>
+      <div class="actions">
+        <button type="button" id="welcome-dialog-rules" class="primary">House rules</button>
+        <button type="button" id="welcome-dialog-close" class="secondary">Close</button>
       </div>
     </dialog>
 

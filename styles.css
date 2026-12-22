@@ -353,6 +353,11 @@ dialog::backdrop { background: rgba(30, 23, 41, 0.6); }
 @media (max-width: 767.98px) {
   dialog { margin-top: 10.5rem; max-height: calc(100dvh - 11.5rem); overflow-y: auto; }
 }
+/* CG-29: the welcome dialog is longer, so on a phone it opens in the middle of the screen,
+   with its text and both buttons in view without scrolling. */
+@media (max-width: 767.98px) {
+  #welcome-dialog { margin-block: auto; max-height: calc(100dvh - 2rem); }
+}
 dialog h2 { margin-top: 0; }
 
 /* ---------- Home layout (CG-27) ---------- */

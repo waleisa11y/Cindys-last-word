@@ -49,6 +49,7 @@ function showScreen(id, { focusHeading = true, focusTarget = null } = {}) {
   $('site-menu').hidden = $('menu-bar').hidden = !GAME_SCREENS.includes(id);
   setMenuOpen(false);
   closeNewWordDialog();
+  dismissWelcomeDialog();
   updateMenuCurrent();
   showFooterLine(); // CG-35: the footer's first line follows the screen showing
   if (focusHeading || focusTarget) {
@@ -120,6 +121,83 @@ function showWelcome(user, note = '', focusHeading = true, focusGreeting = false
   showScreen('welcome-screen', { focusHeading, focusTarget: focusGreeting ? $('home-intro') : null });
   loadContent().catch(() => {}); // House rules and the top shelf line, ready for later (CG-37)
 }
+
+// ---------- The welcome dialog (CG-29, Walei, December 22, 2026) ----------
+// Opens on top of Home the first time a player signs in. Its text is welcome_text in
+// game.content, so it isn't in these files. It counts as seen when she closes it, saved in
+// Supabase for her account, so it doesn't open again on any device.
+
+const welcomeDialog = $('welcome-dialog');
+const WELCOME_WAIT_MS = 2000; // how long Home waits to learn whether the welcome is due
+let welcomeClosedBy = 'close'; // close (the button or Escape), rules, or game
+
+// True when this player hasn't seen the welcome. If that can't be told in time, Home opens as
+// usual and the welcome waits for the next visit, so it never opens over something else.
+async function welcomeDue() {
+  if (typeof welcomeDialog.showModal !== 'function') return false; // very old browser
+  const late = new Promise((resolve) => { setTimeout(() => resolve(null), WELCOME_WAIT_MS); });
+  const c = await Promise.race([loadContent().catch(() => null), late]);
+  return Boolean(c && c.welcome_text && c.welcome_seen === false);
+}
+
+// Home opens without moving focus, so focus moves once, to the dialog's heading.
+function showHomeWithWelcome(user, note = '') {
+  showWelcome(user, note, false);
+  const name = firstName(user);
+  $('welcome-dialog-heading').textContent = name ? `Welcome to the bar, ${name}!` : 'Welcome to the bar!';
+  $('welcome-dialog-text').textContent = content.welcome_text;
+  welcomeClosedBy = 'close';
+  welcomeDialog.showModal();
+  setTimeout(() => { if (welcomeDialog.open) $('welcome-dialog-heading').focus(); }, 300);
+}
+
+// The game closes it itself, such as when she is signed out: that doesn't count as seen.
+function dismissWelcomeDialog() {
+  if (!welcomeDialog.open) return;
+  welcomeClosedBy = 'game';
+  welcomeDialog.close();
+}
+
+// One more try if saving fails. If that fails too, she hears the welcome again next time.
+async function saveWelcomeSeen() {
+  if (content) content.welcome_seen = true;
+  for (let tries = 0; tries < 2; tries += 1) {
+    try {
+      const { error } = await client.rpc('mark_welcome_seen');
+      if (!error) return;
+    } catch { /* no connection */ }
+    await new Promise((resolve) => { setTimeout(resolve, 2000); });
+  }
+}
+
+// When Safari on iPhone is slow to answer a double tap, VoiceOver sends the press again, and the
+// second one can land on what is behind the dialog (logged on Walei's iPhone, December 22,
+// 2026). So the dialog stays a moment after a press, and the second press lands on it instead.
+// After such a doubled press VoiceOver may say "current" and not follow focus to the next
+// heading. Longer waits, no wait and other kinds of button didn't change that.
+let welcomeClosing = false;
+function closeWelcome(by) {
+  if (welcomeClosing) return;
+  welcomeClosing = true;
+  setTimeout(() => {
+    welcomeClosing = false;
+    if (!welcomeDialog.open) return;
+    welcomeClosedBy = by;
+    welcomeDialog.close();
+  }, 150);
+}
+$('welcome-dialog-rules').addEventListener('click', () => closeWelcome('rules'));
+$('welcome-dialog-close').addEventListener('click', () => closeWelcome('close'));
+
+welcomeDialog.addEventListener('close', () => {
+  if (welcomeClosedBy === 'game') return;
+  saveWelcomeSeen();
+  if (welcomeClosedBy === 'rules') {
+    openRules();
+    return;
+  }
+  setTimeout(() => { if (currentScreen === 'welcome-screen') $('home-intro').focus(); }, 300);
+});
 
 function showSignIn(note = '', focusHeading = true) {
   resetDots(); // never show one account's dots or hints to the next one
@@ -194,10 +272,12 @@ $('signin-form').addEventListener('submit', async (event) => {
     // and only then opens Home, which moves focus to the greeting. Signed in is said meanwhile.
     if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
     announce('Signed in.');
-    await new Promise((resolve) => focusAfterKeyboard(resolve));
+    // CG-29: whether the welcome is due is found out during the same wait.
+    const [due] = await Promise.all([welcomeDue(), new Promise((resolve) => focusAfterKeyboard(resolve))]);
     // Show the welcome screen first, then tidy the hidden form, so VoiceOver
     // isn't told about the password field after focus has moved.
-    showWelcome(data.user, '', true, true);
+    if (due) showHomeWithWelcome(data.user);
+    else showWelcome(data.user, '', true, true);
     clearError('signin-error');
     hidePasswords();
     $('signin-password').value = '';
@@ -268,7 +348,17 @@ $('newpass-form').addEventListener('submit', async (event) => {
     }
     hidePasswords();
     $('newpass-password').value = '';
-    showWelcome(data.user, 'Your new password is saved. Welcome back to the bar.');
+    const savedNote = 'Your new password is saved. Welcome back to the bar.';
+    if (await welcomeDue()) {
+      // CG-29: as at sign-in, the keyboard closes before focus moves to the dialog. The note
+      // on Home is behind the dialog, so it is said first.
+      if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+      announce('Your new password is saved.');
+      await new Promise((resolve) => focusAfterKeyboard(resolve));
+      showHomeWithWelcome(data.user, savedNote);
+    } else {
+      showWelcome(data.user, savedNote);
+    }
   } catch (err) {
     showError('newpass-error', friendlyError(err));
   } finally {
@@ -599,13 +689,16 @@ let contentRequest = null;
 function loadContent() {
   if (content) return Promise.resolve(content);
   if (!contentRequest) {
-    contentRequest = client.rpc('get_content').then(({ data, error }) => {
-      contentRequest = null;
+    const request = client.rpc('get_content').then(({ data, error }) => {
+      const current = contentRequest === request; // false if she signed out meanwhile
+      if (current) contentRequest = null;
       if (error) throw error;
+      if (!current) return data || {};
       content = data || {};
       showFooterLine();
       return content;
     });
+    contentRequest = request;
   }
   return contentRequest;
 }
@@ -1874,7 +1967,9 @@ async function start() {
   } else if (arrivedFromResetLink) {
     showScreen('newpass-screen');
   } else if (session) {
-    showWelcome(session.user, '', false); // returning visit: don't move focus on load
+    // Returning visit: don't move focus on load, unless the welcome is due (CG-29).
+    if (await welcomeDue()) showHomeWithWelcome(session.user);
+    else showWelcome(session.user, '', false);
   } else {
     showSignIn('', false);
   }
