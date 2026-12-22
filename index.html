@@ -16,9 +16,9 @@
   <link rel="icon" href="favicon.svg?v=2026-12-19a" type="image/svg+xml">
   <link rel="icon" href="images/favicon-32.png?v=2026-12-19a" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2026-12-19a">
-  <link rel="stylesheet" href="styles.css?v=2026-12-19a">
+  <link rel="stylesheet" href="styles.css?v=2026-12-21c">
   <script src="vendor/supabase-js-2.120.0.js" defer></script>
-  <script src="app.js?v=2026-12-19a" defer></script>
+  <script src="app.js?v=2026-12-21c" defer></script>
 </head>
 <body>
   <!-- Word results are read from here, as in Word Thread: assertive, read as a whole. -->
@@ -35,28 +35,31 @@
          the Menu heading and the whole list show, and the Menu button is not there. -->
     <!-- The Menu button (CG-21) sits in its own plain div, so on a narrow screen it can
          stay at the top while the page scrolls. It is still right before the list in
-         the code, so the reading order is the same as before. -->
+         the code, so the reading order is the same as before.
+         CG-39: the Menu button, the menu items and every sign-in button are div elements with
+         role button, like the Home buttons, so VoiceOver landing on one doesn't take the
+         page's focus and close the iPhone keyboard. app.js gives them the keys. -->
     <div id="menu-bar" hidden>
-      <button type="button" id="menu-toggle" class="secondary" aria-expanded="false" aria-controls="menu-list">Menu</button>
+      <div role="button" id="menu-toggle" class="button secondary" aria-expanded="false" aria-controls="menu-list">Menu</div>
     </div>
     <div id="site-menu" hidden>
       <h2 id="menu-heading" class="menu-heading">Menu</h2>
       <ul id="menu-list" class="site-menu-list" role="list">
-        <li><button type="button" id="nav-home" class="nav-button" data-nav="home">Home</button></li>
+        <li><div role="button" id="nav-home" class="button nav-button" data-nav="home">Home</div></li>
         <!-- CG-36: the same order as Home, Play then Bar records, with no headings in the
              menu (Walei, December 17, 2026). -->
-        <li><button type="button" id="nav-entry" class="nav-button" data-nav="entry">Mix your own</button></li>
-        <li><button type="button" id="nav-random" class="nav-button" data-nav="random">Words on tap</button></li>
-        <li><button type="button" id="nav-pick" class="nav-button" data-nav="pick">Top shelf words</button></li>
-        <li><button type="button" id="nav-unfinished" class="nav-button" data-nav="unfinished">Open tab</button></li>
-        <li><button type="button" id="nav-dots" class="nav-button" data-nav="dots">Word cellar</button></li>
-        <li><button type="button" id="nav-stats" class="nav-button" data-nav="stats">Drinking stats</button></li>
-        <li><button type="button" id="nav-rules" class="nav-button" data-nav="rules">House rules</button></li>
+        <li><div role="button" id="nav-entry" class="button nav-button" data-nav="entry">Mix your own</div></li>
+        <li><div role="button" id="nav-random" class="button nav-button" data-nav="random">Words on tap</div></li>
+        <li><div role="button" id="nav-pick" class="button nav-button" data-nav="pick">Top shelf words</div></li>
+        <li><div role="button" id="nav-unfinished" class="button nav-button" data-nav="unfinished">Open tab</div></li>
+        <li><div role="button" id="nav-dots" class="button nav-button" data-nav="dots">Word cellar</div></li>
+        <li><div role="button" id="nav-stats" class="button nav-button" data-nav="stats">Drinking stats</div></li>
+        <li><div role="button" id="nav-rules" class="button nav-button" data-nav="rules">House rules</div></li>
         <!-- Sounds (CG-12; it was Mute sounds until CG-17): pressed means sounds are on. One button, here only. -->
-        <li><button type="button" id="nav-mute" class="nav-button mute-button" aria-pressed="true">Sounds</button></li>
-        <li><button type="button" id="signout-button" class="nav-button">Sign out</button></li>
+        <li><div role="button" id="nav-mute" class="button nav-button mute-button" aria-pressed="true">Sounds</div></li>
+        <li><div role="button" id="signout-button" class="button nav-button">Sign out</div></li>
         <!-- Narrow screens only: closes the list, the same as pressing Menu again. -->
-        <li id="menu-close-item"><button type="button" id="menu-close" class="nav-button">Close menu</button></li>
+        <li id="menu-close-item"><div role="button" id="menu-close" class="button nav-button">Close menu</div></li>
       </ul>
     </div>
 
@@ -68,20 +71,20 @@
         <div class="field">
           <label for="signin-email">Email</label>
           <input id="signin-email" name="email" type="email" autocomplete="username"
-                 autocapitalize="none" autocorrect="off" spellcheck="false"
+                 autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done"
                  aria-describedby="signin-error">
         </div>
         <div class="field">
           <label for="signin-password">Password</label>
           <input id="signin-password" name="password" type="password" autocomplete="current-password"
-                 autocapitalize="none" autocorrect="off" spellcheck="false"
+                 autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done"
                  aria-describedby="signin-error">
-          <button type="button" class="toggle" data-toggles="signin-password" aria-pressed="false">Show password</button>
+          <div role="button" class="button toggle" data-toggles="signin-password" aria-pressed="false">Show password</div>
         </div>
         <p id="signin-error" class="error" role="alert"></p>
-        <button type="submit" class="primary">Sign in</button>
+        <div role="button" class="button primary" data-submits="signin-form">Sign in</div>
       </form>
-      <button type="button" id="forgot-button" class="secondary">Forgot password?</button>
+      <div role="button" id="forgot-button" class="button secondary">Forgot password?</div>
     </div>
 
     <!-- Screen 2: ask for a reset link -->
@@ -92,14 +95,14 @@
         <div class="field">
           <label for="reset-email">Email</label>
           <input id="reset-email" name="email" type="email" autocomplete="username"
-                 autocapitalize="none" autocorrect="off" spellcheck="false"
+                 autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done"
                  aria-describedby="reset-error">
         </div>
         <p id="reset-error" class="error" role="alert"></p>
         <p id="reset-status" class="status" role="status"></p>
-        <button type="submit" class="primary">Send reset link</button>
+        <div role="button" class="button primary" data-submits="reset-form">Send reset link</div>
       </form>
-      <button type="button" id="back-button" class="secondary">Back to sign in</button>
+      <div role="button" id="back-button" class="button secondary">Back to sign in</div>
     </div>
 
     <!-- Screen 3: choose a new password, reached from the reset email -->
@@ -109,13 +112,13 @@
         <div class="field">
           <label for="newpass-password">New password</label>
           <input id="newpass-password" name="password" type="password" autocomplete="new-password"
-                 autocapitalize="none" autocorrect="off" spellcheck="false"
+                 autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done"
                  aria-describedby="newpass-hint newpass-error">
           <p id="newpass-hint" class="note">At least 8 characters.</p>
-          <button type="button" class="toggle" data-toggles="newpass-password" aria-pressed="false">Show password</button>
+          <div role="button" class="button toggle" data-toggles="newpass-password" aria-pressed="false">Show password</div>
         </div>
         <p id="newpass-error" class="error" role="alert"></p>
-        <button type="submit" class="primary">Save new password</button>
+        <div role="button" class="button primary" data-submits="newpass-form">Save new password</div>
       </form>
     </div>
 

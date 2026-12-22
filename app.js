@@ -134,7 +134,7 @@ function showSignIn(note = '', focusHeading = true) {
 
 // ---------- Show password buttons ----------
 
-document.querySelectorAll('button.toggle').forEach((btn) => {
+document.querySelectorAll('.toggle').forEach((btn) => {
   btn.addEventListener('click', () => {
     const input = $(btn.dataset.toggles);
     const show = btn.getAttribute('aria-pressed') !== 'true';
@@ -144,7 +144,7 @@ document.querySelectorAll('button.toggle').forEach((btn) => {
 });
 
 function hidePasswords() {
-  document.querySelectorAll('button.toggle').forEach((btn) => {
+  document.querySelectorAll('.toggle').forEach((btn) => {
     $(btn.dataset.toggles).type = 'password';
     btn.setAttribute('aria-pressed', 'false');
   });
@@ -154,6 +154,20 @@ function hidePasswords() {
 [['signin-email', 'signin-error'], ['signin-password', 'signin-error'],
  ['reset-email', 'reset-error'], ['newpass-password', 'newpass-error']]
   .forEach(([field, region]) => $(field).addEventListener('input', () => clearError(region)));
+
+// The sign-in forms have no submit button element since CG-39, and a form with two fields and
+// no submit button may not send itself. So Done on the keyboard, or Enter, sends the form
+// from any of its fields, and so does its button.
+for (const id of ['signin-form', 'reset-form', 'newpass-form']) {
+  $(id).addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter' || event.isComposing || event.target.tagName !== 'INPUT') return;
+    event.preventDefault();
+    $(id).requestSubmit();
+  });
+}
+document.querySelectorAll('[data-submits]').forEach((btn) => {
+  btn.addEventListener('click', () => $(btn.dataset.submits).requestSubmit());
+});
 
 // ---------- Sign in ----------
 
@@ -284,7 +298,7 @@ function clearAnnouncement() {
   $('announcer').textContent = '';
 }
 document.addEventListener('click', (event) => {
-  if (event.target.closest && event.target.closest('button')) {
+  if (event.target.closest && event.target.closest('button, [role="button"]')) {
     clearAnnouncement();
     unlockSound(); // Safari only lets sound start from a press
   }
@@ -421,10 +435,10 @@ function announceWithSound(text, sound) {
 // pressed now means sounds are on. Focus stays on it, and on a narrow screen the menu
 // stays open.
 function showMuteState() {
-  document.querySelectorAll('button.mute-button')
+  document.querySelectorAll('.mute-button')
     .forEach((btn) => btn.setAttribute('aria-pressed', String(!muted)));
 }
-document.querySelectorAll('button.mute-button').forEach((btn) => {
+document.querySelectorAll('.mute-button').forEach((btn) => {
   btn.addEventListener('click', () => {
     muted = !muted;
     remember(STORE_MUTED, muted ? 'on' : 'off');
@@ -859,7 +873,20 @@ document.addEventListener('focusin', (event) => {
 const menuIsOpen = () => $('site-menu').classList.contains('open');
 // The Menu button is always in view on a narrow screen, so putting focus back on it
 // must not scroll the page: she stays where she was reading (CG-21).
-const focusMenuButton = () => $('menu-toggle').focus({ preventScroll: true });
+const focusMenuButton = () => focusButton($('menu-toggle'), { preventScroll: true });
+// On a touch screen the custom buttons can't take focus (CG-28, CG-39), so when the game
+// itself puts focus on one, it is made focusable just for that, until focus leaves it.
+function focusButton(button, options) {
+  if (button.tagName !== 'BUTTON' && !button.hasAttribute('tabindex')) {
+    const undo = () => { if (button.getAttribute('tabindex') === '-1') button.removeAttribute('tabindex'); };
+    button.setAttribute('tabindex', '-1');
+    button.focus(options);
+    if (document.activeElement === button) button.addEventListener('blur', undo, { once: true });
+    else undo();
+    return;
+  }
+  button.focus(options);
+}
 
 // ---------- Word entry stays in view with the keyboard open (CG-26) ----------
 // On iPhone, Safari sometimes leaves the Enter word field partly behind the keyboard,
@@ -964,6 +991,11 @@ function updateEntryButtons() {
   for (const b of entryButtons) {
     if (open) b.removeAttribute('tabindex'); else b.setAttribute('tabindex', '0');
   }
+  // Get hint stayed after the last hint only because the keyboard was open (CG-39).
+  if (!open && play.lastHintHeld) {
+    play.lastHintHeld = null;
+    $('get-hint').hidden = true;
+  }
 }
 if (window.visualViewport) window.visualViewport.addEventListener('resize', updateEntryButtons);
 $('word-input').addEventListener('blur', () => setTimeout(updateEntryButtons, 0));
@@ -983,7 +1015,45 @@ if (window.visualViewport) {
   window.visualViewport.addEventListener('scroll', keepMoved);
 }
 
-$('menu-toggle').addEventListener('click', () => setMenuOpen(!menuIsOpen()));
+// Menu pressed while the iPhone keyboard is open (CG-39, Walei, December 21, 2026): VoiceOver
+// goes back to the field whenever the keyboard closes, and got lost because the open menu had
+// already put the field out of reach. So, as after sign-in, the field lets go of focus, the
+// game waits until the keyboard has closed and 2 more seconds, and only then moves focus to
+// the Menu button and opens the menu. Opening menu is said meanwhile.
+let menuOpening = false;
+$('menu-toggle').addEventListener('click', () => {
+  if (menuOpening) return;
+  const field = document.activeElement;
+  if (menuIsOpen() || !narrowScreen.matches || !onScreenKeyboardOpen() || !field || field.tagName !== 'INPUT') {
+    return setMenuOpen(!menuIsOpen());
+  }
+  menuOpening = true;
+  const screen = currentScreen;
+  field.blur();
+  announce('Opening menu.');
+  focusAfterKeyboard(() => {
+    menuOpening = false;
+    // Another screen opened, or she went back to typing: leave everything as it is.
+    if (currentScreen !== screen || newWordDialog.open || menuIsOpen() || onScreenKeyboardOpen()) return;
+    clearAnnouncement();
+    focusMenuButton(); // before the page behind is out of reach, never after
+    setMenuOpen(true);
+  });
+});
+
+// With the keyboard open, Safari slides the part of the page that can be seen down, and the
+// Menu bar was left above it, where touch couldn't find it (CG-39). So the bar stays at the
+// top of the part that can be seen. Only for the keyboard, never for a zoomed page.
+function placeMenuBar() {
+  const top = narrowScreen.matches && onScreenKeyboardOpen() ? Math.max(0, Math.round(window.visualViewport.offsetTop)) : 0;
+  document.documentElement.style.setProperty('--vv-top', `${top}px`);
+  placeMenuList();
+}
+if (window.visualViewport) {
+  window.visualViewport.addEventListener('resize', placeMenuBar);
+  window.visualViewport.addEventListener('scroll', placeMenuBar);
+}
+window.addEventListener('scroll', placeMenuBar, { passive: true });
 
 // Close menu, the last item on a narrow screen, closes the list and puts focus back on
 // the Menu button (Walei, December 10, 2026). Pressing Menu again still closes it too.
@@ -993,14 +1063,14 @@ $('menu-close').addEventListener('click', () => {
 });
 
 // Escape closes the open menu and puts focus back on the Menu button.
-// The Menu button is in its own bar (CG-21), so both parts listen.
-for (const part of [$('menu-bar'), $('site-menu')]) {
-  part.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape' || !menuIsOpen() || !narrowScreen.matches) return;
-    setMenuOpen(false);
-    focusMenuButton();
-  });
-}
+// The whole page listens (CG-39): on a touch screen the Menu button doesn't take focus when
+// pressed, so an Escape key press may not come from inside the menu. The Start a new word?
+// dialog has its own Escape.
+document.addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape' || !menuIsOpen() || !narrowScreen.matches || newWordDialog.open) return;
+  setMenuOpen(false);
+  focusMenuButton();
+});
 
 // Which menu item is the screen now showing. Enter word, Random word and Walei's pick
 // share the play screen, so there it goes by the kind of word on screen, including a
@@ -1070,7 +1140,8 @@ function renderPlay() {
   }));
   const solved = hint && (play.state === 'found' || play.state === 'no-picks');
   $('word-form').hidden = solved;
-  $('get-hint').hidden = !(hint && play.state === 'hinting' && play.session.hints_shown < 4);
+  $('get-hint').hidden = !(hint && play.state === 'hinting' &&
+    (play.session.hints_shown < 4 || play.lastHintHeld === play.session));
   $('after-actions').hidden = !solved;
   $('next-word').hidden = $('next-unfinished').hidden = !(hint && play.state === 'found');
   $('play-random').hidden = $('play-close').hidden = !(hint && play.state === 'no-picks');
@@ -1157,7 +1228,7 @@ $('newword-start').addEventListener('click', async () => {
   closeNewWordDialog();
   await newWordChoice.start();
   // No word came, so she is still on her word: back to the menu item she pressed.
-  if (currentScreen === screen && play.session === session) (newWordChoice.button || $('nav-random')).focus();
+  if (currentScreen === screen && play.session === session) focusButton(newWordChoice.button || $('nav-random'));
 });
 
 $('newword-keep').addEventListener('click', () => closeNewWordDialog());
@@ -1303,45 +1374,59 @@ const NAV_ACTIONS = {
   pick: (button) => askFirst(button, () => startPick()),
   unfinished: () => openUnfinished(),
 };
-// CG-28: the Home buttons are div elements with role button, like Submit and Get hint. On a
-// touch screen they have no tabindex, so VoiceOver landing on one never gives it the page's
-// focus; on iPhone that stopped Safari's address field opening when one was double tapped.
 document.querySelectorAll('[data-nav]').forEach((button) => {
   button.addEventListener('click', () => NAV_ACTIONS[button.dataset.nav](button));
 });
-// On a device with no touch screen, or as soon as anyone presses Tab, the Home buttons join
-// the Tab order, and Enter or Space press them.
-const homeButtons = document.querySelectorAll('div.menu-button[data-nav]');
-function homeButtonsTabbable() {
-  for (const b of homeButtons) b.setAttribute('tabindex', '0');
+
+// The custom buttons: the Home buttons (CG-28), and the Menu button, the menu items and every
+// sign-in button (CG-39). They are div elements with role button, like Submit and Get hint,
+// which have their own rules above. On a touch screen they have no tabindex, so VoiceOver
+// landing on one never gives it the page's focus: the iPhone keyboard stays open, and
+// Safari's address field doesn't open when one is double tapped.
+// On a device with no touch screen, or as soon as anyone presses Tab, they join the Tab
+// order, and Enter or Space press them.
+const customButtons = [...document.querySelectorAll('div[role="button"]')].filter((b) => !entryButtons.includes(b));
+function customButtonsTabbable() {
+  for (const b of customButtons) b.setAttribute('tabindex', '0');
 }
-if (!navigator.maxTouchPoints) homeButtonsTabbable();
+if (!navigator.maxTouchPoints) customButtonsTabbable();
 document.addEventListener('keydown', (event) => {
-  if (event.key === 'Tab') homeButtonsTabbable();
+  if (event.key === 'Tab') customButtonsTabbable();
 }, true);
-for (const b of homeButtons) {
+for (const b of customButtons) {
   b.addEventListener('keydown', (event) => {
     if (event.key !== 'Enter' && event.key !== ' ') return;
     event.preventDefault();
-    b.click();
+    if (!event.repeat) b.click(); // holding the key down presses it once
   });
 }
 
 $('get-hint').addEventListener('click', async () => {
   if (fetchingHint || !play.session) return;
+  const lastHintText = (s) => `${latestHint(s)} That was the last hint. The glass is empty.`;
+  // No hints left, and the button is still here: read the last one again.
+  if (play.lastHintHeld === play.session) return announceWithSound(lastHintText(play.session), 'hint');
   fetchingHint = true;
   try {
     const { data, error } = await client.rpc('get_hint', { p_bank: play.bank, p_session_id: play.session.session_id });
     if (error) throw error;
     play.session = data;
+    // The last hint with the iPhone keyboard open (CG-39, Walei, December 21, 2026): moving
+    // focus to the heading closed the keyboard, and VoiceOver went back to the field and
+    // talked over the hint. So focus stays in the field, and Get hint stays under VoiceOver
+    // until the keyboard closes; pressing it again reads the last hint again.
+    const held = data.hints_shown >= 4 && onScreenKeyboardOpen() && document.activeElement === $('word-input');
+    play.lastHintHeld = held ? data : null;
     renderPlay();
-    if (data.hints_shown < 4) {
+    if (held) {
+      announceWithSound(lastHintText(data), 'hint');
+    } else if (data.hints_shown < 4) {
       // Focus stays on Get hint, so she can press it again.
       announceWithSound(latestHint(data), 'hint');
     } else {
       // The button is gone, so focus moves to the heading, then the last hint is read.
       setTimeout(() => { if (currentScreen === 'play-screen') $('play-heading').focus(); }, 300);
-      announceAfterHeading(`${latestHint(data)} That was the last hint. The glass is empty.`, 'hint');
+      announceAfterHeading(lastHintText(data), 'hint');
     }
   } catch (error) {
     handleRpcFailure(error, "Couldn't get the hint. Try again.");

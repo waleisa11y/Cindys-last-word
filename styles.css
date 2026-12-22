@@ -90,13 +90,13 @@ button.primary, .button.primary {
   border: 2px solid var(--accent-border);
   font-weight: 600;
 }
-button.secondary, .button.secondary, button.toggle {
+button.secondary, .button.secondary, .toggle {
   background: transparent;
   color: var(--text);
   border: 2px solid var(--border);
 }
-button.toggle { margin-top: 1rem; }
-button.toggle[aria-pressed="true"] { border-width: 3px; font-weight: 600; }
+.toggle { margin-top: 1rem; }
+.toggle[aria-pressed="true"] { border-width: 3px; font-weight: 600; }
 #forgot-button, #back-button { margin-top: 1.5rem; }
 
 .button { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; user-select: none; -webkit-user-select: none; }
@@ -292,7 +292,7 @@ select:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
      and stays in view once the page scrolls past it. A solid background and a line. */
   #menu-bar {
     position: sticky;
-    top: 0;
+    top: var(--vv-top, 0px); /* set by app.js while the keyboard is open (CG-39) */
     z-index: 10;
     max-width: none;
     margin: 0 -2rem 1.5rem;
@@ -306,7 +306,7 @@ select:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
   #play-screen { padding-bottom: 50vh; }
   .menu-heading { display: none; }
   .site-menu-list { flex-direction: column; flex-wrap: nowrap; }
-  .site-menu-list .nav-button { width: 100%; text-align: left; }
+  .site-menu-list .nav-button { width: 100%; text-align: left; justify-content: flex-start; }
   #site-menu:not(.open) .site-menu-list { display: none; }
   /* The open list covers the screen below the Menu button until it is closed, and
      scrolls inside itself when it is taller than the screen (Walei, December 10, 2026).
