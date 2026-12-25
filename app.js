@@ -390,7 +390,7 @@ function clearAnnouncement() {
 document.addEventListener('click', (event) => {
   if (event.target.closest && event.target.closest('button, [role="button"]')) {
     clearAnnouncement();
-    unlockSound(); // Safari only lets sound start from a press
+    unlockSoundSoon(); // Safari only lets sound start from a press
   }
 }, true);
 
@@ -452,7 +452,7 @@ const MILESTONE_LEVELS = {
 };
 const levelName = (bank, percent) => (MILESTONE_LEVELS[bank] || MILESTONE_LEVELS.sliding)[percent];
 
-// Runs inside every button press and the Done key. Safari only lets sound start from
+// Runs just after every button press (unlockSoundSoon) and inside the Done key. Safari only lets sound start from
 // a press, and pauses it whenever she leaves Safari, so each press wakes it again.
 function unlockSound() {
   if (muted) return;
@@ -468,6 +468,14 @@ function unlockSound() {
     if (audio.state !== 'running') audio.resume().catch(() => {});
   } catch { /* no sound; the text still says everything */ }
 }
+
+// Starting the sound engine can freeze the page for a third of a second on iPhone. When that
+// happened during a press, VoiceOver sent the press again: it landed on the next screen, or
+// Safari opened its address field (CG-43, logged on Walei's iPhone 18 Pro, December 24, 2026).
+// So a button press is answered first, and the engine wakes a moment later. Safari still counts
+// that as part of the press, as long as the wait is under a second.
+const SOUND_WAKE_MS = 400;
+function unlockSoundSoon() { setTimeout(unlockSound, SOUND_WAKE_MS); }
 
 // One note: a tone that starts quickly and fades out.
 function tone(freq, at, length, { gain = 0.6, glideTo = 0 } = {}) {
@@ -534,7 +542,7 @@ document.querySelectorAll('.mute-button').forEach((btn) => {
     remember(STORE_MUTED, muted ? 'on' : 'off');
     showMuteState();
     if (audioOut) audioOut.gain.value = muted ? 0 : SOUND_VOLUME; // also stops a sound that is playing
-    if (!muted) unlockSound();
+    if (!muted) unlockSoundSoon();
     announce(muted ? SOUND_TEXT.off : SOUND_TEXT.on);
   });
 });
